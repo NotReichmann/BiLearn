@@ -1,0 +1,73 @@
+<?php
+
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\FlashcardController;
+use App\Http\Controllers\AuthController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'library.index' : 'login'));
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', function () {
+        return view('auth.login');
+    })->name('login');
+
+    Route::post('/login', function (\Illuminate\Http\Request $request) {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (! \Illuminate\Support\Facades\Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withInput($request->only('email'))->withErrors([
+                'email' => 'The provided credentials do not match our records.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+        return redirect()->intended(route('library.index'));
+    });
+
+    Route::get('/register', function () {
+        return view('auth.register');
+    })->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+
+    Route::get('/forgot-password', function () {
+        return view('auth.forgot-password');
+    })->name('password.request');
+
+    Route::post('/forgot-password', [AuthController::class, 'sendPasswordResetLink'])->name('password.email');
+
+    Route::get('/reset-password/{token}', function (\Illuminate\Http\Request $request, string $token) {
+        return view('auth.reset-password', [
+            'email' => $request->query('email'),
+            'token' => $token,
+        ]);
+    })->name('password.reset');
+
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::post('/logout', function (\Illuminate\Http\Request $request) {
+        \Illuminate\Support\Facades\Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login');
+    })->name('logout');
+
+    // Home / Learning Library (Filter by Major, Semester, Search)
+    Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
+    Route::post('/library/preferences', [LibraryController::class, 'updatePreferences'])->name('library.preferences');
+    
+    // Module Reader & Completion Toggle
+    Route::get('/courses/{course}/modules/{module}', [LibraryController::class, 'showModule'])->name('modules.show');
+    Route::post('/modules/{module}/complete', [LibraryController::class, 'toggleComplete'])->name('modules.complete');
+
+    // Flashcard Builder (Multi-course & Multi-section) & Active Study Session
+    Route::get('/flashcards/create', [FlashcardController::class, 'create'])->name('flashcards.create');
+    Route::post('/flashcards', [FlashcardController::class, 'store'])->name('flashcards.store');
+    Route::get('/flashcards/study/{studySet}', [FlashcardController::class, 'study'])->name('flashcards.study');
+});
