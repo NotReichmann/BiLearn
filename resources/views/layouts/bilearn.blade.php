@@ -10,16 +10,19 @@
 @php
     $navUser = auth()->user();
     $navMajors = \App\Models\Major::orderBy('name')->get();
-    $navSemester = $navUser->current_semester ?? 3;
+    $navSemester = $navUser->current_semester;
     $navItem = 'flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition';
     $navActive = 'bg-indigo-50 text-indigo-600 font-semibold';
     $navIdle = 'text-slate-600 hover:bg-slate-50';
     $navDisabled = 'text-slate-400 cursor-not-allowed';
 @endphp
-<body class="bg-[#F8F9FB] text-slate-900 font-sans antialiased" x-data="{ helpOpen: false }">
+<body class="bg-[#F8F9FB] text-slate-900 font-sans antialiased" x-data="{ helpOpen: false, navOpen: false }" @keydown.escape.window="navOpen = false">
     {{-- Top bar --}}
     <header class="fixed inset-x-0 top-0 z-30 h-[84px] bg-white border-b border-slate-200/80 flex items-center">
-        <div class="w-56 shrink-0 pl-8">
+        <div class="shrink-0 lg:w-56 pl-4 lg:pl-8 pr-3 flex items-center gap-3">
+            <button type="button" @click="navOpen = !navOpen" class="lg:hidden text-slate-600 hover:text-slate-900" aria-label="Open menu" :aria-expanded="navOpen">
+                <x-icon name="menu" class="w-6 h-6" />
+            </button>
             <a href="{{ route('library.index') }}" class="text-[28px] font-extrabold tracking-tight text-slate-900 leading-none">
                 BiLearn<span class="text-indigo-600">.</span>
             </a>
@@ -28,23 +31,31 @@
         <form action="{{ route('library.index') }}" method="GET" role="search"
               x-data="{ mac: /Mac|iPhone|iPad/.test(navigator.platform) }"
               @keydown.window="if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); $refs.q.focus() }"
-              class="relative flex-1 max-w-[550px]">
+              class="relative hidden sm:block flex-1 max-w-[550px]">
             <x-icon name="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
             <input x-ref="q" type="text" name="search" value="{{ request('search') }}" placeholder="Search courses, modules, or flashcards"
                    class="w-full h-11 bg-slate-100 border border-slate-200 rounded-xl pl-11 pr-16 text-sm placeholder:text-slate-500 transition focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
             <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 pointer-events-none" x-text="mac ? '⌘ K' : 'Ctrl K'">Ctrl K</span>
         </form>
 
-        <div class="ml-auto pr-8 flex items-center gap-6">
-            <button type="button" class="text-slate-500 hover:text-slate-800 transition" aria-label="Notifications">
-                <x-icon name="bell" class="w-5 h-5" />
-            </button>
+        <div class="ml-auto pr-4 lg:pr-8 flex items-center gap-4 lg:gap-6">
+            <div class="relative flex items-center" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true"
+                        class="flex items-center text-slate-500 hover:text-slate-800 transition" aria-label="Notifications">
+                    <x-icon name="bell" class="w-5 h-5" />
+                </button>
+                <div x-show="open" x-cloak x-transition.origin.top.right
+                     class="absolute right-0 mt-3 w-72 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/80 rounded-2xl shadow-lg p-5">
+                    <p class="text-sm font-semibold text-slate-900">Notifications</p>
+                    <p class="text-xs text-slate-500 mt-1">You are all caught up. New activity will show up here.</p>
+                </div>
+            </div>
 
             <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                 <button type="button" @click="open = !open" aria-haspopup="menu" :aria-expanded="open"
                         class="flex items-center gap-2.5 text-sm font-medium text-slate-800 hover:text-indigo-600 transition">
                     <x-icon name="user" class="w-5 h-5" />
-                    My account
+                    <span class="hidden sm:inline">My account</span>
                     <x-icon name="chevron-down" class="w-4 h-4 text-slate-500" />
                 </button>
 
@@ -65,23 +76,27 @@
         </div>
     </header>
 
-    {{-- Sidebar --}}
-    <aside class="fixed top-[84px] bottom-0 left-0 w-56 bg-white border-r border-slate-200/80 flex flex-col justify-between px-5 py-6 overflow-y-auto">
+    {{-- Sidebar (slides in from the left below the lg breakpoint) --}}
+    <div x-show="navOpen" x-cloak x-transition.opacity @click="navOpen = false"
+         class="fixed inset-x-0 bottom-0 top-[84px] z-30 bg-slate-900/30 lg:hidden"></div>
+
+    <aside :class="navOpen ? 'translate-x-0' : '-translate-x-full'"
+           class="fixed top-[84px] bottom-0 left-0 z-40 w-56 bg-white border-r border-slate-200/80 flex flex-col justify-between px-5 py-6 overflow-y-auto transition-transform duration-200 lg:translate-x-0">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3 px-1">Workspace</p>
             <nav class="space-y-1">
-                <span class="{{ $navItem }} {{ $navDisabled }}" title="Coming soon" aria-disabled="true">
+                <a href="{{ route('overview') }}" class="{{ $navItem }} {{ request()->routeIs('overview') ? $navActive : $navIdle }}">
                     <x-icon name="layout-grid" class="w-5 h-5" /> Overview
-                </span>
+                </a>
                 <a href="{{ route('library.index') }}" class="{{ $navItem }} {{ request()->routeIs('library.*', 'modules.*') ? $navActive : $navIdle }}">
                     <x-icon name="book-open" class="w-5 h-5" /> Learning library
                 </a>
                 <a href="{{ route('flashcards.create') }}" class="{{ $navItem }} {{ request()->routeIs('flashcards.*') ? $navActive : $navIdle }}">
                     <x-icon name="layers" class="w-5 h-5" /> My flashcards
                 </a>
-                <span class="{{ $navItem }} {{ $navDisabled }}" title="Coming soon" aria-disabled="true">
+                <a href="{{ route('progress') }}" class="{{ $navItem }} {{ request()->routeIs('progress') ? $navActive : $navIdle }}">
                     <x-icon name="check" class="w-5 h-5" /> My progress
-                </span>
+                </a>
             </nav>
 
             {{-- Your studies: saves major and semester to the user --}}
@@ -107,6 +122,9 @@
                     <span class="sr-only">Semester</span>
                     <select name="semester" onchange="this.form.submit()"
                             class="w-full appearance-none bg-transparent border-none p-0 pr-5 text-sm font-semibold text-slate-800 focus:ring-0 focus:outline-none focus-visible:text-indigo-600 cursor-pointer">
+                        @if(! $navSemester)
+                            <option value="" disabled selected>Select your semester</option>
+                        @endif
                         @for($sem = 1; $sem <= 8; $sem++)
                             <option value="{{ $sem }}" @selected($navSemester == $sem)>Semester {{ $sem }}</option>
                         @endfor
@@ -130,8 +148,8 @@
     </aside>
 
     {{-- Page content --}}
-    <div class="pt-[84px] pl-56">
-        <main class="px-10 py-8 max-w-[1400px] w-full mx-auto">
+    <div class="pt-[84px] lg:pl-56">
+        <main class="px-4 sm:px-10 py-8 max-w-[1400px] w-full mx-auto">
             @if(session('status'))
                 <div class="mb-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('status') }}</div>
             @endif

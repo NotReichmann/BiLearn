@@ -66,68 +66,94 @@
     </div>
 </div>
 
-<!-- Filter Bar: Search, Major, Semester -->
-<form method="GET" action="{{ route('library.index') }}" class="flex flex-wrap items-center justify-between gap-4 mb-6">
-    <div class="flex items-center gap-3">
-        <h3 class="text-lg font-bold text-slate-900">Your learning library</h3>
-        <span class="text-xs text-slate-400">{{ $courses->count() }} courses</span>
+@php
+    // accent_color on a course picks one of these (full class names so Tailwind keeps them)
+    $accents = [
+        'indigo' => ['bg' => 'bg-indigo-50',  'text' => 'text-indigo-600',  'bar' => 'bg-indigo-600'],
+        'blue'   => ['bg' => 'bg-blue-50',    'text' => 'text-blue-600',    'bar' => 'bg-blue-600'],
+        'orange' => ['bg' => 'bg-orange-50',  'text' => 'text-orange-600',  'bar' => 'bg-orange-600'],
+        'green'  => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-600', 'bar' => 'bg-emerald-600'],
+        'purple' => ['bg' => 'bg-purple-50',  'text' => 'text-purple-600',  'bar' => 'bg-purple-600'],
+        'amber'  => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',   'bar' => 'bg-amber-600'],
+    ];
+    $selectClass = 'h-11 appearance-none bg-white border border-slate-200 rounded-xl pl-4 pr-10 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:ring-indigo-500';
+@endphp
+
+<div class="flex items-center gap-3 mb-4">
+    <h3 class="text-xl font-bold text-slate-900">Your learning library</h3>
+    <span class="text-xs text-slate-400">{{ $courses->count() }} {{ \Illuminate\Support\Str::plural('course', $courses->count()) }}</span>
+</div>
+
+<!-- Filter bar: search, major, semester in one row -->
+<form method="GET" action="{{ route('library.index') }}" class="flex flex-wrap items-center gap-3 mb-6">
+    <div class="relative flex-1 min-w-[220px]">
+        <x-icon name="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <input type="text" name="search" value="{{ $search }}" placeholder="Search your courses" aria-label="Search your courses"
+               class="w-full h-11 bg-white border border-slate-200 rounded-xl pl-11 pr-4 text-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500">
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-        <input type="text" name="search" value="{{ $search }}" placeholder="Search your courses"
-               class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm w-64 focus:ring-indigo-500">
-
-        <select name="major_id" onchange="this.form.submit()" class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-700">
+    <div class="relative">
+        <select name="major_id" onchange="this.form.submit()" aria-label="Major" class="{{ $selectClass }}">
             @foreach($majors as $major)
-                <option value="{{ $major->id }}" {{ $selectedMajor == $major->id ? 'selected' : '' }}>
-                    {{ $major->name }}
-                </option>
+                <option value="{{ $major->id }}" @selected($selectedMajor == $major->id)>{{ $major->name }}</option>
             @endforeach
         </select>
+        <x-icon name="chevron-down" class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+    </div>
 
-        <select name="semester" onchange="this.form.submit()" class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-700">
+    <div class="relative">
+        <select name="semester" onchange="this.form.submit()" aria-label="Semester" class="{{ $selectClass }}">
             @for($sem = 1; $sem <= 8; $sem++)
-                <option value="{{ $sem }}" {{ $selectedSemester == $sem ? 'selected' : '' }}>
-                    Semester {{ $sem }}
-                </option>
+                <option value="{{ $sem }}" @selected($selectedSemester == $sem)>Semester {{ $sem }}</option>
             @endfor
         </select>
+        <x-icon name="chevron-down" class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
     </div>
 </form>
 
+@if($courses->isEmpty())
+    <div class="bg-white border border-dashed border-slate-300 rounded-2xl px-6 py-14 text-center">
+        <p class="text-sm font-semibold text-slate-800">No courses found</p>
+        @if($search)
+            <p class="text-xs text-slate-500 mt-1">Nothing matches "{{ $search }}" in this major and semester.</p>
+            <a href="{{ route('library.index', ['major_id' => $selectedMajor, 'semester' => $selectedSemester]) }}" class="mt-4 inline-flex text-xs font-semibold text-indigo-600 hover:underline">Clear search</a>
+        @else
+            <p class="text-xs text-slate-500 mt-1">There are no courses for this major and semester yet. Try another semester.</p>
+        @endif
+    </div>
+@else
 <!-- Course Grid -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     @foreach($courses as $course)
-        @php $progress = $course->completionPercentage(auth()->id()); @endphp
+        @php
+            $progress = $course->completionPercentage(auth()->id());
+            $a = $accents[$course->accent_color] ?? $accents['indigo'];
+            $done = (int) round($course->modules->count() * $progress / 100);
+        @endphp
         <div class="bg-white border border-slate-200/80 rounded-2xl p-6 hover:shadow-md transition flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between mb-5">
                     <div class="flex items-center gap-3">
-                        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center">
-                            {{ $course->icon_text }}
-                        </span>
-                        <span class="text-xs font-semibold text-slate-400">{{ $course->code }}</span>
+                        <span class="w-9 h-9 rounded-lg {{ $a['bg'] }} {{ $a['text'] }} font-semibold text-sm flex items-center justify-center">{{ $course->icon_text }}</span>
+                        <span class="text-xs font-medium text-slate-500">{{ $course->code }}</span>
                     </div>
-                    <!-- SKS Badge -->
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-lg">
-                        {{ $course->sks }} SKS
-                    </span>
+                    <span class="bg-slate-100 text-slate-500 text-xs font-medium px-2.5 py-1 rounded-md">{{ $course->sks }} SKS</span>
                 </div>
 
-                <h4 class="text-base font-bold text-slate-900">{{ $course->title }}</h4>
+                <h4 class="text-lg font-semibold text-slate-900">{{ $course->title }}</h4>
 
                 <div class="mt-4">
-                    <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-                        <span>{{ $course->modules->count() }} modules</span>
+                    <div class="flex justify-between text-xs text-slate-500 mb-2">
+                        <span>{{ $done }} of {{ $course->modules->count() }} modules</span>
                         <span>{{ $progress }}%</span>
                     </div>
                     <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-indigo-600 h-full rounded-full" style="width: {{ $progress }}%"></div>
+                        <div class="{{ $a['bar'] }} h-full rounded-full" style="width: {{ $progress }}%"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div class="mt-6 flex items-center justify-between text-xs">
                 <span class="text-slate-400">Modules · Flashcards</span>
                 @if($course->modules->first())
                     <a href="{{ route('modules.show', [$course, $course->modules->first()]) }}" class="inline-flex items-center gap-1 text-indigo-600 font-semibold hover:underline">
@@ -138,4 +164,5 @@
         </div>
     @endforeach
 </div>
+@endif
 @endsection

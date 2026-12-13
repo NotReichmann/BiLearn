@@ -23,6 +23,22 @@
             this.ended = true;
         }
     },
+    go(delta) {
+        if (this.ended || this.cards.length === 0) return;
+        const next = this.currentIndex + delta;
+        if (next < 0 || next > this.cards.length - 1) return;
+        this.currentIndex = next;
+        this.flipped = false;
+    },
+    get groups() {
+        const map = new Map();
+        for (const card of this.allCards) {
+            const course = card.module.course.title;
+            if (!map.has(course)) map.set(course, new Set());
+            map.get(course).add(card.module.title);
+        }
+        return [...map].map(([course, mods]) => ({ course, modules: [...mods] }));
+    },
     endSession() { this.ended = true; this.flipped = false; },
     restart(onlyMissed) {
         if (onlyMissed) {
@@ -38,7 +54,9 @@
 }"
      @keydown.space.window.prevent="if (!ended) flipped = !flipped"
      @keydown.1.window="markCard(false)"
-     @keydown.2.window="markCard(true)">
+     @keydown.2.window="markCard(true)"
+     @keydown.arrow-left.window="go(-1)"
+     @keydown.arrow-right.window="go(1)">
 
     <div class="flex items-center justify-between mb-6">
         <div>
@@ -80,6 +98,7 @@
                             <div x-show="flipped" x-transition class="mt-8 pt-6 border-t border-slate-100">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-2">The Answer</p>
                                 <p class="text-base text-slate-700 leading-relaxed" x-text="cards[currentIndex].answer"></p>
+                                <p x-show="cards[currentIndex].hint" class="mt-3 text-xs text-slate-400" x-text="cards[currentIndex].hint"></p>
                             </div>
                         </div>
 
@@ -148,7 +167,17 @@
                 </div>
             </template>
 
-            <p class="mt-4 text-center text-[11px] text-slate-400" x-show="!ended">Space flip card · 1 study again · 2 got it</p>
+            <div class="mt-4 flex items-center justify-between text-[11px] text-slate-400" x-show="!ended">
+                <button type="button" @click="go(-1)" :disabled="currentIndex === 0"
+                        class="inline-flex items-center gap-1 hover:text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <x-icon name="arrow-left" class="w-3 h-3" /> Previous card
+                </button>
+                <span>Space flip · 1 study again · 2 got it</span>
+                <button type="button" @click="go(1)" :disabled="currentIndex >= cards.length - 1"
+                        class="inline-flex items-center gap-1 hover:text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                    Next card <x-icon name="arrow-right" class="w-3 h-3" />
+                </button>
+            </div>
         </div>
 
         {{-- Right: session stats --}}
@@ -174,6 +203,20 @@
                         <span class="font-bold text-slate-800" x-text="notSeen"></span>
                     </div>
                 </div>
+            </div>
+
+            <div class="bg-white border border-slate-200/80 rounded-3xl p-6">
+                <h3 class="text-sm font-bold text-slate-900 mb-4">In this set</h3>
+                <template x-for="g in groups" :key="g.course">
+                    <div class="mb-3 last:mb-0">
+                        <p class="text-sm font-semibold text-slate-900" x-text="g.course"></p>
+                        <ul class="mt-1 space-y-0.5">
+                            <template x-for="m in g.modules" :key="m">
+                                <li class="text-xs text-slate-500" x-text="m"></li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
             </div>
 
             <div class="bg-[#ECF3D8] rounded-3xl p-6">

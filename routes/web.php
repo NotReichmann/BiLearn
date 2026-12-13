@@ -3,6 +3,7 @@
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\FlashcardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'library.index' : 'login'));
@@ -57,6 +58,10 @@ Route::middleware(['auth'])->group(function () {
         $request->session()->regenerateToken();
         return redirect()->route('login');
     })->name('logout');
+
+    // Overview & progress summaries
+    Route::get('/overview', [DashboardController::class, 'overview'])->name('overview');
+    Route::get('/progress', [DashboardController::class, 'progress'])->name('progress');
 
     // Home / Learning Library (Filter by Major, Semester, Search)
     Route::get('/library', [LibraryController::class, 'index'])->name('library.index');

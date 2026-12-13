@@ -29,7 +29,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'],
             'major_id' => $validated['major_id'] ?? null,
-            'current_semester' => $validated['semester'] ?? 3,
+            'current_semester' => $validated['semester'] ?? null,
         ]);
 
         return redirect()->route('login')->with('status', 'Your account has been created. You can now log in.');

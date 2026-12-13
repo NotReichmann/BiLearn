@@ -22,7 +22,7 @@
         </p>
     </header>
 
-    <main class="px-10 py-10 grid grid-cols-1 lg:grid-cols-[620px_1fr] gap-12 min-h-[calc(100vh-84px)]">
+    <main class="px-4 sm:px-10 py-6 grid grid-cols-1 lg:grid-cols-[620px_1fr] gap-12 min-h-[calc(100vh-84px)]">
         <x-auth.showcase line1="One place." line2="Every possibility." />
 
         <section class="w-full max-w-[420px] mx-auto self-center">
