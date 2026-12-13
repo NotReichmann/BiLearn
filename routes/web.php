@@ -26,7 +26,7 @@ Route::middleware('guest')->group(function () {
 
         $request->session()->regenerate();
         return redirect()->intended(route('library.index'));
-    });
+    })->middleware('throttle:5,1');
 
     Route::get('/register', function () {
         return view('auth.register');

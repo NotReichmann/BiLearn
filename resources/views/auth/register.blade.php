@@ -5,71 +5,99 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create an account — BiLearn.</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
+@php
+    $majors = \App\Models\Major::orderBy('name')->get();
+    $input = 'w-full h-12 border border-slate-200 rounded-xl px-4 text-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500';
+@endphp
 <body class="bg-white text-slate-900 antialiased">
-    <header class="h-16 px-8 border-b border-slate-100 flex items-center justify-between">
-        <a href="{{ route('register') }}" class="text-2xl font-extrabold tracking-tight">
-            BiLearn<span class="text-indigo-600">.</span>
-        </a>
-        <div class="text-xs text-slate-500">
-            Already registered?
-            <a href="{{ route('login') }}" class="text-indigo-600 font-semibold hover:underline ml-1">Log in ↗</a>
-        </div>
+    <header class="h-[84px] px-8 border-b border-slate-200/80 flex items-center justify-between">
+        <a href="{{ route('login') }}" class="text-[28px] font-extrabold tracking-tight leading-none">BiLearn<span class="text-indigo-600">.</span></a>
+        <p class="text-sm text-slate-500">
+            Already have an account?
+            <a href="{{ route('login') }}" class="ml-1 inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">
+                Log in <x-icon name="arrow-up-right" class="w-3.5 h-3.5" />
+            </a>
+        </p>
     </header>
 
-    <main class="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[calc(100vh-4rem)]">
-        <section class="bg-[#EFEEFC] rounded-3xl p-10 flex flex-col justify-between min-h-[540px]">
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 mb-4">A little clarity. A lot of possibility.</p>
-                <h1 class="text-4xl font-extrabold text-slate-900 leading-tight">Start learning<br>with more clarity.</h1>
-                <p class="text-sm text-slate-600 mt-3 max-w-sm">Create your BiLearn account to keep your courses and study sessions together.</p>
-                <div class="bg-white rounded-2xl p-5 mt-8 shadow-sm">
-                    <p class="font-bold text-slate-900">Your learning library</p>
-                    <p class="text-xs text-slate-500 mt-1">Courses, modules, and flashcards in one place.</p>
-                </div>
-            </div>
-            <p class="text-[11px] font-bold tracking-widest text-indigo-600 mt-8">READ → RECALL → REPEAT</p>
-        </section>
+    <main class="px-10 py-10 grid grid-cols-1 lg:grid-cols-[620px_1fr] gap-12 min-h-[calc(100vh-84px)]">
+        <x-auth.showcase line1="One place." line2="Every possibility." />
 
-        <section class="max-w-md w-full mx-auto">
-            <h2 class="text-3xl font-extrabold text-slate-900">Create your account.</h2>
-            <p class="text-sm text-slate-500 mt-1 mb-8">Already have an account? <a href="{{ route('login') }}" class="text-indigo-600 font-semibold hover:underline">Log in</a>.</p>
+        <section class="w-full max-w-[420px] mx-auto self-center">
+            <h2 class="text-[28px] font-bold text-slate-900">Your next chapter starts here.</h2>
+            <p class="mt-2 text-sm text-slate-500">Set up your studies. Make room for the big ideas.</p>
 
-            <form method="POST" action="{{ route('register.store') }}" class="space-y-5">
+            <form method="POST" action="{{ route('register.store') }}" class="mt-8 space-y-5">
                 @csrf
                 <div>
-                    <label for="name" class="block text-xs font-semibold text-slate-700 mb-1.5">Full name</label>
+                    <label for="name" class="block text-sm font-medium text-slate-800 mb-2">Full name</label>
                     <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
-                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-indigo-500">
-                    @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                           placeholder="Your full name" class="{{ $input }}">
+                    @error('name') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="you@university.ac.id"
-                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-indigo-500">
+                    <label for="email" class="block text-sm font-medium text-slate-800 mb-2">University email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
+                           placeholder="you@university.ac.id" class="{{ $input }}">
                     @error('email')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }} @if(str_contains($message, 'already uses this email')) <a href="{{ route('login') }}" class="font-semibold underline">Log in</a>@endif</p>
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }} @if(str_contains($message, 'already uses this email')) <a href="{{ route('login') }}" class="font-semibold underline">Log in</a>@endif</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
-                    <input id="password" type="password" name="password" required autocomplete="new-password"
-                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-indigo-500">
-                    @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    <label for="password" class="block text-sm font-medium text-slate-800 mb-2">Password</label>
+                    <x-auth.password-input name="password" placeholder="Create a strong password" autocomplete="new-password" />
+                    <p class="mt-1.5 text-xs text-slate-500">Use at least 8 characters.</p>
+                    @error('password') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm password</label>
-                    <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
-                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-indigo-500">
+                    <label for="password_confirmation" class="block text-sm font-medium text-slate-800 mb-2">Confirm password</label>
+                    <x-auth.password-input name="password_confirmation" placeholder="Repeat your password" autocomplete="new-password" />
                 </div>
 
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-3.5 rounded-xl transition">
-                    Create account →
+                <div class="grid grid-cols-[1fr_140px] gap-4">
+                    <div>
+                        <label for="major_id" class="block text-sm font-medium text-slate-800 mb-2">Major</label>
+                        <div class="relative">
+                            <select id="major_id" name="major_id" class="{{ $input }} appearance-none pr-10">
+                                @foreach($majors as $major)
+                                    <option value="{{ $major->id }}" @selected(old('major_id') == $major->id)>{{ $major->name }}</option>
+                                @endforeach
+                            </select>
+                            <x-icon name="chevron-down" class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                        </div>
+                    </div>
+                    <div>
+                        <label for="semester" class="block text-sm font-medium text-slate-800 mb-2">Semester</label>
+                        <div class="relative">
+                            <select id="semester" name="semester" class="{{ $input }} appearance-none pr-10">
+                                @for($sem = 1; $sem <= 8; $sem++)
+                                    <option value="{{ $sem }}" @selected((int) old('semester', 3) === $sem)>Semester {{ $sem }}</option>
+                                @endfor
+                            </select>
+                            <x-icon name="chevron-down" class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                        </div>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-slate-500">
+                    <input type="checkbox" name="terms" required class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    I agree to the Terms of Service and Privacy Policy.
+                </label>
+
+                <button type="submit" class="w-full h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                    Create my account <x-icon name="arrow-right" />
                 </button>
             </form>
+
+            <p class="mt-6 text-center text-xs text-slate-500">
+                Already have an account?
+                <a href="{{ route('login') }}" class="font-semibold text-indigo-600 hover:underline">Log in</a>
+            </p>
         </section>
     </main>
 </body>

@@ -18,11 +18,19 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'major_id' => ['nullable', 'integer', Rule::exists('majors', 'id')],
+            'semester' => ['nullable', 'integer', 'between:1,8'],
         ], [
             'email.unique' => 'An account already uses this email. Please log in instead.',
         ]);
 
-        User::create($validated);
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'major_id' => $validated['major_id'] ?? null,
+            'current_semester' => $validated['semester'] ?? 3,
+        ]);
 
         return redirect()->route('login')->with('status', 'Your account has been created. You can now log in.');
     }

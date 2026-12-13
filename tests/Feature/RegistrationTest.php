@@ -17,7 +17,7 @@ class RegistrationTest extends TestCase
     {
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('Create your account.');
+            ->assertSee('Your next chapter starts here.');
     }
 
     public function test_a_new_user_can_register_and_then_log_in(): void
