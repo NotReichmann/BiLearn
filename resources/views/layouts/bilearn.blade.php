@@ -45,7 +45,7 @@
                     <x-icon name="bell" class="w-5 h-5" />
                 </button>
                 <div x-show="open" x-cloak x-transition.origin.top.right
-                     class="absolute right-0 mt-3 w-72 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/80 rounded-2xl shadow-lg p-5">
+                     class="absolute right-0 top-full mt-3 w-72 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/80 rounded-2xl shadow-lg p-5">
                     <p class="text-sm font-semibold text-slate-900">Notifications</p>
                     <p class="text-xs text-slate-500 mt-1">You are all caught up. New activity will show up here.</p>
                 </div>
