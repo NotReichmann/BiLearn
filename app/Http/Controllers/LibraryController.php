@@ -62,7 +62,9 @@ class LibraryController extends Controller
         $nextModule = $course->modules->where('order_number', '>', $module->order_number)->first();
         $prevModule = $course->modules->where('order_number', '<', $module->order_number)->last();
 
-        return view('library.module', compact('course', 'module', 'nextModule', 'prevModule'));
+        $flashcards = $module->flashcards()->orderBy('id')->get();
+
+        return view('library.module', compact('course', 'module', 'nextModule', 'prevModule', 'flashcards'));
     }
 
     public function toggleComplete(Request $request, Module $module)

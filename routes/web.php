@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\FlashcardController;
+use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +69,24 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
     Route::post('/library/preferences', [LibraryController::class, 'updatePreferences'])->name('library.preferences');
     
+    // Add / delete courses
+    Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
+    Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+
+    // Add / delete modules (create must be registered before the {module} route below)
+    Route::get('/courses/{course}/modules/create', [ModuleController::class, 'create'])->name('modules.create');
+    Route::post('/courses/{course}/modules', [ModuleController::class, 'store'])->name('modules.store');
+    Route::get('/modules/{module}/edit', [ModuleController::class, 'edit'])->name('modules.edit');
+    Route::put('/modules/{module}', [ModuleController::class, 'update'])->name('modules.update');
+    Route::delete('/modules/{module}', [ModuleController::class, 'destroy'])->name('modules.destroy');
+
+    // Add / edit / delete the flashcards inside a module
+    Route::post('/modules/{module}/flashcards', [FlashcardController::class, 'add'])->name('modules.flashcards.store');
+    Route::post('/modules/{module}/flashcards/bulk', [FlashcardController::class, 'bulkAdd'])->name('modules.flashcards.bulk');
+    Route::put('/flashcards/{flashcard}', [FlashcardController::class, 'update'])->name('flashcards.update');
+    Route::delete('/flashcards/{flashcard}', [FlashcardController::class, 'destroy'])->name('flashcards.destroy');
+
     // Module Reader & Completion Toggle
     Route::get('/courses/{course}/modules/{module}', [LibraryController::class, 'showModule'])->name('modules.show');
     Route::post('/modules/{module}/complete', [LibraryController::class, 'toggleComplete'])->name('modules.complete');

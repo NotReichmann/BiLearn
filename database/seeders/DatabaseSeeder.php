@@ -8,46 +8,135 @@ use App\Models\Major;
 use App\Models\Module;
 use Illuminate\Database\Seeder;
 
+
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Majors (needed for the library filter)
-        $cs = Major::firstOrCreate(
-            ['code' => 'CS'],
-            ['name' => 'Computer Science']
-        );
+        // 1. Major
+        $majors = [];
+        foreach ($this->majors() as $m) {
+            $majors[$m['code']] = Major::firstOrCreate(['code' => $m['code']], ['name' => $m['name']]);
+        }
 
-        Major::firstOrCreate(
-            ['code' => 'IS'],
-            ['name' => 'Information Systems']
-        );
+        // 2. Courses -> modules -> flashcards
+        foreach ($this->courses() as $c) {
+            $course = Course::firstOrCreate(
+                ['major_id' => $majors[$c['major']]->id, 'code' => $c['code']],
+                [
+                    'title' => $c['title'],
+                    'sks' => $c['sks'],
+                    'semester' => $c['semester'],
+                    'icon_text' => $c['icon_text'],
+                    'accent_color' => $c['accent_color'],
+                ]
+            );
 
-        // Sample content (optional, delete this part if you only want majors)
-        $ds = Course::firstOrCreate(
-            ['major_id' => $cs->id, 'code' => 'CS201'],
+            foreach ($c['modules'] as $index => $m) {
+                $module = Module::firstOrCreate(
+                    ['course_id' => $course->id, 'order_number' => $index + 1], // order = position in the list
+                    [
+                        'title' => $m['title'],
+                        'subtitle' => $m['subtitle'],
+                        'read_time_minutes' => $m['read_time_minutes'],
+                        'key_idea' => $m['key_idea'],
+                        'content_html' => $m['content_html'],
+                    ]
+                );
+
+                foreach ($m['flashcards'] as [$question, $answer, $hint]) {
+                    Flashcard::firstOrCreate(
+                        ['module_id' => $module->id, 'question' => $question],
+                        ['answer' => $answer, 'hint' => $hint]
+                    );
+                }
+            }
+        }
+    }
+
+   
+    private function majors(): array
+    {
+        return [
+            ['code' => 'CS', 'name' => 'Computer Science'],
+            ['code' => 'IS', 'name' => 'Information Systems'],
+        ];
+    }
+
+ 
+    private function courses(): array
+    {
+        return [
+    
             [
-                'title' => 'Data Structures',
-                'sks' => 4,
-                'semester' => 3,
-                'icon_text' => '{}',
-            ]
-        );
+                'major' => 'CS', 'code' => 'COURSE1', 'title' => 'Course 1',
+                'sks' => 3, 'semester' => 1, 'icon_text' => 'C1', 'accent_color' => 'indigo',
+                'modules' => [
+                    [
+                        'title' => 'Module 1', 'subtitle' => 'Short description of Module 1', 'read_time_minutes' => 5,
+                        'key_idea' => 'The one thing to remember from Module 1.',
+                        'content_html' => '<p>Lesson text for Module 1.</p>',
+                        'flashcards' => [
+                            ['Question 1 of Module 1?', 'Answer 1.', 'Hint 1'],
+                            ['Question 2 of Module 1?', 'Answer 2.', null],
+                        ],
+                    ],
+                    [
+                        'title' => 'Module 2', 'subtitle' => 'Short description of Module 2', 'read_time_minutes' => 5,
+                        'key_idea' => 'The one thing to remember from Module 2.',
+                        'content_html' => '<p>Lesson text for Module 2.</p>',
+                        'flashcards' => [
+                            ['Question 1 of Module 2?', 'Answer 1.', null],
+                            ['Question 2 of Module 2?', 'Answer 2.', null],
+                        ],
+                    ],
+                ],
+            ],
 
-        $trees = Module::firstOrCreate(
-            ['course_id' => $ds->id, 'order_number' => 6],
+       
             [
-                'title' => 'Trees & binary search',
-                'subtitle' => 'Nodes, traversal & searching',
-                'read_time_minutes' => 12,
-                'key_idea' => 'In a binary search tree, values in the left subtree are smaller than the node, and values in the right subtree are larger.',
-                'content_html' => '<p>Unlike arrays and linked lists, a tree is a non-linear data structure...</p>',
-            ]
-        );
+                'major' => 'CS', 'code' => 'COURSE2', 'title' => 'Course 2',
+                'sks' => 3, 'semester' => 1, 'icon_text' => 'C2', 'accent_color' => 'blue',
+                'modules' => [
+                    [
+                        'title' => 'Module 1', 'subtitle' => 'Short description of Module 1', 'read_time_minutes' => 5,
+                        'key_idea' => 'The one thing to remember from Module 1.',
+                        'content_html' => '<p>Lesson text for Module 1.</p>',
+                        'flashcards' => [
+                            ['Question 1 of Module 1?', 'Answer 1.', null],
+                            ['Question 2 of Module 1?', 'Answer 2.', null],
+                        ],
+                    ],
+                    [
+                        'title' => 'Module 2', 'subtitle' => 'Short description of Module 2', 'read_time_minutes' => 5,
+                        'key_idea' => 'The one thing to remember from Module 2.',
+                        'content_html' => '<p>Lesson text for Module 2.</p>',
+                        'flashcards' => [
+                            ['Question 1 of Module 2?', 'Answer 1.', null],
+                            ['Question 2 of Module 2?', 'Answer 2.', null],
+                        ],
+                    ],
+                ],
+            ],
 
-        Flashcard::firstOrCreate(
-            ['module_id' => $trees->id, 'question' => 'What makes a binary search tree different from a binary tree?'],
-            ['answer' => 'A binary tree has at most two children per node. A binary search tree also follows an ordering rule: smaller keys are in the left subtree, and larger keys are in the right subtree.']
-        );
+      
+            [
+                'major' => 'IS', 'code' => 'COURSE3', 'title' => 'Course 3',
+                'sks' => 2, 'semester' => 1, 'icon_text' => 'C3', 'accent_color' => 'green',
+                'modules' => [
+                    [
+                        'title' => 'Module 1', 'subtitle' => 'Short description of Module 1', 'read_time_minutes' => 5,
+                        'key_idea' => 'The one thing to remember from Module 1.',
+                        'content_html' => '<p>Lesson text for Module 1.</p>',
+                        'flashcards' => [
+                            ['Question 1 of Module 1?', 'Answer 1.', null],
+                            ['Question 2 of Module 1?', 'Answer 2.', null],
+                        ],
+                    ],
+                ],
+            ],
+
+            // To add a course, copy one block above, paste it here, and change the text.
+        ];
     }
 }

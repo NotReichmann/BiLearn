@@ -19,9 +19,14 @@
         <h1 class="text-2xl font-bold text-slate-900">Your next big idea starts here.</h1>
         <p class="text-sm text-slate-500 mt-1">All your courses. A little less chaos. A lot more clarity.</p>
     </div>
+    <div class="flex items-center gap-3">
+    <a href="{{ route('courses.create', ['major_id' => $selectedMajor, 'semester' => $selectedSemester]) }}" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+        <x-icon name="plus" class="w-4 h-4"/> Add course
+    </a>
     <a href="{{ route('flashcards.create') }}" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
         <x-icon name="plus" class="w-4 h-4"/> Create flashcards
     </a>
+    </div>
 </div>
 
 <!-- Top Banner & SKS Overview -->
@@ -118,7 +123,8 @@
             <p class="text-xs text-slate-500 mt-1">Nothing matches "{{ $search }}" in this major and semester.</p>
             <a href="{{ route('library.index', ['major_id' => $selectedMajor, 'semester' => $selectedSemester]) }}" class="mt-4 inline-flex text-xs font-semibold text-indigo-600 hover:underline">Clear search</a>
         @else
-            <p class="text-xs text-slate-500 mt-1">There are no courses for this major and semester yet. Try another semester.</p>
+            <p class="text-xs text-slate-500 mt-1">There are no courses for this major and semester yet. Try another semester, or
+                <a href="{{ route('courses.create', ['major_id' => $selectedMajor, 'semester' => $selectedSemester]) }}" class="text-indigo-600 font-semibold hover:underline">add a course</a>.</p>
         @endif
     </div>
 @else
@@ -154,7 +160,17 @@
             </div>
 
             <div class="mt-6 flex items-center justify-between text-xs">
-                <span class="text-slate-400">Modules · Flashcards</span>
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('modules.create', $course) }}" class="inline-flex items-center gap-1 text-slate-500 hover:text-indigo-600 font-medium transition">
+                        <x-icon name="plus" class="w-3 h-3"/> Add module
+                    </a>
+                    <form method="POST" action="{{ route('courses.destroy', $course) }}"
+                          onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete "'.$course->title.'" with its '.$course->modules->count().' '.\Illuminate\Support\Str::plural('module', $course->modules->count()).', flashcards and everyone\'s progress? This cannot be undone.') }})">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-slate-400 hover:text-red-600 font-medium transition">Delete course</button>
+                    </form>
+                </div>
                 @if($course->modules->first())
                     <a href="{{ route('modules.show', [$course, $course->modules->first()]) }}" class="inline-flex items-center gap-1 text-indigo-600 font-semibold hover:underline">
                         Open course <x-icon name="arrow-up-right" class="w-3 h-3"/>
