@@ -8,7 +8,6 @@
         </h1>
         <p class="mt-4 text-[15px] leading-relaxed text-slate-500 max-w-xs">Your courses, credits, and study tools—finally on the same page.</p>
 
-        {{-- Preview course card --}}
         <div class="mt-6 bg-white rounded-2xl p-5">
             <div class="flex justify-between text-[11px]">
                 <span class="text-slate-500">CS201</span>
@@ -25,7 +24,6 @@
             </div>
         </div>
 
-        {{-- Lime accent card --}}
         <div class="mt-3 bg-[#DEF09B] rounded-2xl px-5 py-4 flex [@media(max-height:820px)]:hidden items-center justify-between">
             <div>
                 <p class="text-sm font-semibold text-slate-900">Make your knowledge stick.</p>

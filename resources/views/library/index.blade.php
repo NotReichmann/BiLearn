@@ -29,9 +29,7 @@
     </div>
 </div>
 
-<!-- Top Banner & SKS Overview -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
-    <!-- Hero Continue Learning Card -->
     <div class="lg:col-span-2 bg-indigo-600 rounded-3xl p-7 text-white flex items-center justify-between shadow-sm">
         <div>
             <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-200">Pick up where you left off</span>
@@ -53,7 +51,6 @@
         </div>
     </div>
 
-    <!-- SKS Credit Counter Card -->
     <div class="bg-white border border-slate-200/80 rounded-3xl p-7 flex flex-col justify-between">
         <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Your Semester, at a glance</p>
@@ -89,7 +86,6 @@
     <span class="text-xs text-slate-400">{{ $courses->count() }} {{ \Illuminate\Support\Str::plural('course', $courses->count()) }}</span>
 </div>
 
-<!-- Filter bar: search, major, semester in one row -->
 <form method="GET" action="{{ route('library.index') }}" class="flex flex-wrap items-center gap-3 mb-6">
     <div class="relative flex-1 min-w-[220px]">
         <x-icon name="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -128,7 +124,6 @@
         @endif
     </div>
 @else
-<!-- Course Grid -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     @foreach($courses as $course)
         @php

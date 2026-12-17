@@ -13,13 +13,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Major
         $majors = [];
         foreach ($this->majors() as $m) {
             $majors[$m['code']] = Major::firstOrCreate(['code' => $m['code']], ['name' => $m['name']]);
         }
 
-        // 2. Courses -> modules -> flashcards
         foreach ($this->courses() as $c) {
             $course = Course::firstOrCreate(
                 ['major_id' => $majors[$c['major']]->id, 'code' => $c['code']],

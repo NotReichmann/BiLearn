@@ -17,7 +17,6 @@
     $navDisabled = 'text-slate-400 cursor-not-allowed';
 @endphp
 <body class="bg-[#F8F9FB] text-slate-900 font-sans antialiased" x-data="{ helpOpen: false, navOpen: false }" @keydown.escape.window="navOpen = false">
-    {{-- Top bar --}}
     <header class="fixed inset-x-0 top-0 z-30 h-[84px] bg-white border-b border-slate-200/80 flex items-center">
         <div class="shrink-0 lg:w-56 pl-4 lg:pl-8 pr-3 flex items-center gap-3">
             <button type="button" @click="navOpen = !navOpen" class="lg:hidden text-slate-600 hover:text-slate-900" aria-label="Open menu" :aria-expanded="navOpen">
@@ -76,7 +75,6 @@
         </div>
     </header>
 
-    {{-- Sidebar (slides in from the left below the lg breakpoint) --}}
     <div x-show="navOpen" x-cloak x-transition.opacity @click="navOpen = false"
          class="fixed inset-x-0 bottom-0 top-[84px] z-30 bg-slate-900/30 lg:hidden"></div>
 
@@ -99,7 +97,6 @@
                 </a>
             </nav>
 
-            {{-- Your studies: saves major and semester to the user --}}
             <form method="POST" action="{{ route('library.preferences') }}" class="mt-6 bg-slate-50 border border-slate-200/60 rounded-2xl p-4">
                 @csrf
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Your Studies</p>
@@ -147,7 +144,6 @@
         </div>
     </aside>
 
-    {{-- Page content --}}
     <div class="pt-[84px] lg:pl-56">
         <main class="px-4 sm:px-10 py-8 max-w-[1400px] w-full mx-auto">
             @if(session('status'))
@@ -161,7 +157,6 @@
         </main>
     </div>
 
-    {{-- Help & support --}}
     <div x-show="helpOpen" x-cloak x-transition.opacity @keydown.escape.window="helpOpen = false" @click.self="helpOpen = false"
          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="help-title">
         <div class="w-full max-w-lg bg-white rounded-3xl p-7 shadow-xl">

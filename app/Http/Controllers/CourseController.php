@@ -9,10 +9,9 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    /** buat custom warna ($accents di library/index.blade.php). */
+    /** Accent colors a course can use (see $accents in library/index.blade.php). */
     public const ACCENTS = ['indigo', 'blue', 'orange', 'green', 'purple', 'amber'];
 
-    /** Form for adding a course. ?major_id=&semester= pre-fill the form. */
     public function create(Request $request)
     {
         $majors = Major::orderBy('name')->get();
@@ -29,7 +28,6 @@ class CourseController extends Controller
         ]);
     }
 
-    /** simpen new course ke database. */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -65,9 +63,6 @@ class CourseController extends Controller
             ->with('status', '"'.$course->title.'" added. Use Add module on its card to start filling it.');
     }
 
-    /**
-     * Delete course.and anak2nya
-     */
     public function destroy(Course $course)
     {
         $title = $course->title;

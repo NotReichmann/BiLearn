@@ -7,21 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-/**
- * @property int|null $major_id
- * @property int $current_semester
- * @property-read Major|null $major
- */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * 
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
@@ -30,21 +20,11 @@ class User extends Authenticatable
         'current_semester',
     ];
 
-    /**
-     * 
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * 
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [

@@ -4,15 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * @property int $id
- * @property int $major_id
- * @property string $code
- * @property string $title
- * @property int $sks
- * @property int $semester
- * @property string $icon_text
- */
 class Course extends Model
 {
     protected $fillable = ['major_id', 'code', 'title', 'sks', 'semester', 'icon_text', 'accent_color'];

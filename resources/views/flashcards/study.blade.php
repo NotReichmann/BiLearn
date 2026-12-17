@@ -73,7 +73,6 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2">
-            {{-- Progress --}}
             <div class="mb-4" x-show="!ended">
                 <div class="flex justify-between text-xs text-slate-500 mb-2">
                     <span class="font-medium text-slate-700">Card <span x-text="Math.min(currentIndex + 1, cards.length)"></span> of <span x-text="cards.length"></span></span>
@@ -82,7 +81,6 @@
                 <div class="h-1.5 w-full rounded-full bg-slate-200/70"><div class="h-full rounded-full bg-indigo-600 transition-all" :style="`width: ${progress}%`"></div></div>
             </div>
 
-            {{-- Flashcard stage --}}
             <template x-if="!ended && cards.length > 0">
                 <div>
                     <div class="bg-white border border-slate-200/80 rounded-3xl p-8 min-h-[340px] flex flex-col justify-between shadow-sm">
@@ -129,7 +127,6 @@
                 </div>
             </template>
 
-            {{-- Session summary --}}
             <template x-if="ended">
                 <div class="bg-white border border-slate-200/80 rounded-3xl p-8 shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Session summary</p>
@@ -180,7 +177,6 @@
             </div>
         </div>
 
-        {{-- Right: session stats --}}
         <div class="space-y-4">
             <div class="bg-white border border-slate-200/80 rounded-3xl p-6">
                 <h3 class="text-sm font-bold text-slate-900 mb-4">Your session</h3>

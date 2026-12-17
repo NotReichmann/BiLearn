@@ -4,12 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * @property int $id
- * @property int $user_id
- * @property string $title
- * @property int $card_limit
- */
 class StudySet extends Model
 {
     protected $fillable = ['user_id', 'title', 'mode', 'card_limit'];

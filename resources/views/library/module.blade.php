@@ -12,7 +12,6 @@
     $number = fn ($m) => str_pad($m->order_number, 2, '0', STR_PAD_LEFT);
 @endphp
 
-{{-- Breadcrumb --}}
 <nav class="text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
     <a href="{{ route('library.index') }}" class="hover:text-indigo-600">Learning library</a>
     <span class="mx-1.5 text-slate-300">/</span>
@@ -21,7 +20,6 @@
     <span class="text-slate-700">Module {{ $number($module) }}</span>
 </nav>
 
-{{-- Course header --}}
 <div class="flex items-start justify-between gap-4 mb-8">
     <div>
         <div class="flex items-center gap-3">
@@ -40,7 +38,6 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-6 items-start">
-    {{-- Course modules --}}
     <aside class="bg-white border border-slate-200/80 rounded-3xl p-5 lg:sticky lg:top-[108px]">
         <h2 class="text-base font-bold text-slate-900">Course modules</h2>
         <p class="text-xs text-slate-500 mt-3">{{ $doneCount }} of {{ $total }} completed</p>
@@ -74,7 +71,6 @@
         </a>
     </aside>
 
-    {{-- Module content --}}
     <div class="min-w-0 space-y-6">
     <article class="bg-white border border-slate-200/80 rounded-3xl p-8 min-w-0">
         <div class="flex items-center justify-between text-[11px]">
@@ -111,7 +107,6 @@
             </div>
         @endif
 
-        {{-- Footer: previous / completion / next --}}
         <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
             @if($prevModule)
                 <a href="{{ route('modules.show', [$course, $prevModule]) }}"

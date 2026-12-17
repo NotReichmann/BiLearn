@@ -61,7 +61,6 @@
         <p class="text-sm text-slate-500 mt-1">Turn the sections you choose into your next study session.</p>
     </div>
 
-    {{-- Steps --}}
     <ol class="flex items-center gap-4 mb-8 text-sm" aria-label="Progress">
         <li class="flex items-center gap-2.5" :aria-current="step === 1 ? 'step' : null">
             <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold"
@@ -87,7 +86,6 @@
     <form action="{{ route('flashcards.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-[1fr_412px] gap-6 items-start">
         @csrf
 
-        {{-- Left: material picker --}}
         <div class="bg-white border border-slate-200/80 rounded-3xl p-6">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-bold text-slate-900">Select your material</h2>
@@ -154,7 +152,6 @@
             </a>
         </div>
 
-        {{-- Right: study set summary --}}
         <div class="bg-white border border-slate-200/80 rounded-3xl p-6 lg:sticky lg:top-[108px]">
             <h2 class="text-lg font-bold text-slate-900 mb-5">Your study set</h2>
 

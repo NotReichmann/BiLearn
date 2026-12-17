@@ -1,4 +1,3 @@
-{{-- Flashcards of this module: add, add several, edit, delete --}}
 @php
     $field = 'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none';
     $openBulk = $errors->has('bulk');
@@ -25,7 +24,6 @@
         </div>
     </div>
 
-    {{-- Add one card --}}
     <form x-show="panel === 'single'" x-cloak x-transition method="POST" action="{{ route('modules.flashcards.store', $module) }}"
           class="mt-6 bg-slate-50 border border-slate-200/70 rounded-2xl p-5 space-y-4">
         @csrf
@@ -52,7 +50,6 @@
         </div>
     </form>
 
-    {{-- Add many cards at once --}}
     <form x-show="panel === 'bulk'" x-cloak x-transition method="POST" action="{{ route('modules.flashcards.bulk', $module) }}"
           class="mt-6 bg-slate-50 border border-slate-200/70 rounded-2xl p-5 space-y-4">
         @csrf
@@ -70,7 +67,6 @@
         </div>
     </form>
 
-    {{-- Card list --}}
     @if($flashcards->isEmpty())
         <div class="mt-6 border border-dashed border-slate-300 rounded-2xl px-6 py-10 text-center">
             <p class="text-sm font-semibold text-slate-800">No flashcards in this module yet</p>

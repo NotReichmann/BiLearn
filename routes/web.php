@@ -61,15 +61,12 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('login');
     })->name('logout');
 
-    // Overview & progress summaries
     Route::get('/overview', [DashboardController::class, 'overview'])->name('overview');
     Route::get('/progress', [DashboardController::class, 'progress'])->name('progress');
 
-    // Home / Learning Library (Filter by Major, Semester, Search)
     Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
     Route::post('/library/preferences', [LibraryController::class, 'updatePreferences'])->name('library.preferences');
     
-    // Add / delete courses
     Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
     Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
     Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
@@ -81,17 +78,14 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/modules/{module}', [ModuleController::class, 'update'])->name('modules.update');
     Route::delete('/modules/{module}', [ModuleController::class, 'destroy'])->name('modules.destroy');
 
-    // Add / edit / delete the flashcards inside a module
     Route::post('/modules/{module}/flashcards', [FlashcardController::class, 'add'])->name('modules.flashcards.store');
     Route::post('/modules/{module}/flashcards/bulk', [FlashcardController::class, 'bulkAdd'])->name('modules.flashcards.bulk');
     Route::put('/flashcards/{flashcard}', [FlashcardController::class, 'update'])->name('flashcards.update');
     Route::delete('/flashcards/{flashcard}', [FlashcardController::class, 'destroy'])->name('flashcards.destroy');
 
-    // Module Reader & Completion Toggle
     Route::get('/courses/{course}/modules/{module}', [LibraryController::class, 'showModule'])->name('modules.show');
     Route::post('/modules/{module}/complete', [LibraryController::class, 'toggleComplete'])->name('modules.complete');
 
-    // Flashcard Builder (Multi-course & Multi-section) & Active Study Session
     Route::get('/flashcards/create', [FlashcardController::class, 'create'])->name('flashcards.create');
     Route::post('/flashcards', [FlashcardController::class, 'store'])->name('flashcards.store');
     Route::get('/flashcards/study/{studySet}', [FlashcardController::class, 'study'])->name('flashcards.study');

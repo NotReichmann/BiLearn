@@ -10,13 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 class ModuleController extends Controller
 {
-    /** Form utk add new course. */
     public function create(Course $course)
     {
         return view('modules.form', ['course' => $course, 'module' => null]);
     }
 
-    /** Save module di database */
     public function store(Request $request, Course $course)
     {
         $data = $this->validated($request);
@@ -32,13 +30,11 @@ class ModuleController extends Controller
             ->with('status', 'Module added. Add some flashcards to it below.');
     }
 
-    /** Form edit module. */
     public function edit(Module $module)
     {
         return view('modules.form', ['course' => $module->course, 'module' => $module]);
     }
 
-    /** Save editan module. */
     public function update(Request $request, Module $module)
     {
         $data = $this->validated($request);
@@ -56,9 +52,6 @@ class ModuleController extends Controller
         return redirect()->route('modules.show', [$module->course_id, $module])->with('status', 'Module updated.');
     }
 
-    /**
-     * Delete a module n anak2
-     */
     public function destroy(Module $module)
     {
         $course = $module->course;

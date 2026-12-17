@@ -60,10 +60,6 @@ class FlashcardController extends Controller
         return view('flashcards.study', compact('studySet', 'cards'));
     }
 
-    /* 
-     |  Fungciton buat : add, edit, delete flashcard
-     * */
-
     public function add(Request $request, Module $module)
     {
         Flashcard::create($this->cardFields($request) + ['module_id' => $module->id]);
