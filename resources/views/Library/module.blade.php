@@ -67,9 +67,15 @@
                 </a>
             @endforeach
         </nav>
+
+        <a href="{{ route('modules.create', $course) }}"
+           class="mt-4 flex items-center justify-center gap-1.5 border border-dashed border-slate-300 hover:border-indigo-400 hover:text-indigo-600 text-slate-500 text-xs font-semibold rounded-xl py-2.5 transition">
+            <x-icon name="plus" class="w-3.5 h-3.5" /> Add module
+        </a>
     </aside>
 
     {{-- Module content --}}
+    <div class="min-w-0 space-y-6">
     <article class="bg-white border border-slate-200/80 rounded-3xl p-8 min-w-0">
         <div class="flex items-center justify-between text-[11px]">
             <span class="font-bold uppercase tracking-wider text-indigo-600">Module {{ $number($module) }}</span>
@@ -79,7 +85,17 @@
             </span>
         </div>
 
-        <h2 class="mt-5 text-3xl font-extrabold text-slate-900">{{ $module->title }}</h2>
+        <div class="mt-4 flex justify-end items-center gap-4">
+            <a href="{{ route('modules.edit', $module) }}" class="text-xs font-semibold text-indigo-600 hover:underline">Edit module</a>
+            <form method="POST" action="{{ route('modules.destroy', $module) }}"
+                  onsubmit="return confirm('Delete this module? Its flashcards and everyone\'s progress on it will be deleted too. This cannot be undone.')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition">Delete module</button>
+            </form>
+        </div>
+
+        <h2 class="mt-2 text-3xl font-extrabold text-slate-900">{{ $module->title }}</h2>
         @if($module->subtitle)
             <p class="mt-4 pb-6 border-b border-slate-100 text-sm text-slate-500">{{ $module->subtitle }}</p>
         @endif
@@ -134,5 +150,8 @@
             @endif
         </div>
     </article>
+
+    @include('library.partials.flashcards')
+    </div>
 </div>
 @endsection

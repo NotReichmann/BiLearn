@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\Flashcard;
+use App\Models\Module;
 use App\Models\StudySet;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +14,7 @@ class FlashcardController extends Controller
 {
     public function create()
     {
-        // Load all courses with their modules so students can mix sections across courses
+       
         $courses = Course::with('modules')->get();
         return view('flashcards.create', compact('courses'));
     }
@@ -56,5 +58,109 @@ class FlashcardController extends Controller
         $cards = $studySet->getFlashcards();
 
         return view('flashcards.study', compact('studySet', 'cards'));
+    }
+
+    /* 
+     |  Fungciton buat : add, edit, delete flashcard
+     * */
+
+    public function add(Request $request, Module $module)
+    {
+        Flashcard::create($this->cardFields($request) + ['module_id' => $module->id]);
+
+        return $this->backToModule($module)->with('status', 'Flashcard added.');
+    }
+
+    public function bulkAdd(Request $request, Module $module)
+    {
+        $request->validate(['bulk' => ['required', 'string', 'max:30000']]);
+
+        $existing = $module->flashcards()->pluck('question')
+            ->map(fn ($q) => mb_strtolower(trim($q)))
+            ->flip();
+
+        $added = 0;
+        $skipped = 0;
+
+        foreach (preg_split('/\R/u', $request->input('bulk')) as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+
+            $parts = array_map('trim', explode('|', $line, 3));
+            $question = $parts[0];
+            $answer = $parts[1] ?? '';
+            $hint = $parts[2] ?? '';
+
+            $key = mb_strtolower($question);
+            if ($question === '' || $answer === '' || mb_strlen($question) > 2000 || mb_strlen($answer) > 5000
+                || mb_strlen($hint) > 255 || $existing->has($key)) {
+                $skipped++;
+                continue;
+            }
+
+            Flashcard::create([
+                'module_id' => $module->id,
+                'question' => $question,
+                'answer' => $answer,
+                'hint' => $hint !== '' ? $hint : null,
+            ]);
+
+            $existing->put($key, true);
+            $added++;
+
+            if ($added >= 100) {
+                break;
+            }
+        }
+
+        if ($added === 0) {
+            return $this->backToModule($module)->withInput()->withErrors([
+                'bulk' => 'No cards were added. Use one card per line in the form: question | answer | optional hint.',
+            ]);
+        }
+
+        $message = $added.' '.($added === 1 ? 'flashcard' : 'flashcards').' added.';
+        if ($skipped > 0) {
+            $message .= ' '.$skipped.' '.($skipped === 1 ? 'line was' : 'lines were').' skipped (empty, too long, or a duplicate).';
+        }
+
+        return $this->backToModule($module)->with('status', $message);
+    }
+
+    public function update(Request $request, Flashcard $flashcard)
+    {
+        $flashcard->update($this->cardFields($request));
+
+        return $this->backToModule($flashcard->module)->with('status', 'Flashcard updated.');
+    }
+
+    public function destroy(Flashcard $flashcard)
+    {
+        $module = $flashcard->module;
+        $flashcard->delete();
+
+        return $this->backToModule($module)->with('status', 'Flashcard deleted.');
+    }
+
+    private function cardFields(Request $request): array
+    {
+        $data = $request->validate([
+            'question' => ['required', 'string', 'max:2000'],
+            'answer' => ['required', 'string', 'max:5000'],
+            'hint' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        return [
+            'question' => trim($data['question']),
+            'answer' => trim($data['answer']),
+            'hint' => filled($data['hint'] ?? null) ? trim($data['hint']) : null,
+        ];
+    }
+
+    private function backToModule(Module $module)
+    {
+        return redirect(route('modules.show', [$module->course_id, $module]).'#flashcards');
     }
 }
