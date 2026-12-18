@@ -49,6 +49,7 @@ class CourseController extends Controller
         $title = trim($data['title']);
 
         $course = Course::create([
+            'created_by' => $request->user()->id,
             'major_id' => $data['major_id'],
             'code' => trim($data['code']),
             'title' => $title,
@@ -65,6 +66,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        abort_unless($course->isOwnedBy(auth()->id()), 403);
+
         $title = $course->title;
         $course->delete();
 

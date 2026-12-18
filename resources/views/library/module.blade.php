@@ -81,6 +81,7 @@
             </span>
         </div>
 
+        @if($module->isOwnedBy(auth()->id()))
         <div class="mt-4 flex justify-end items-center gap-4">
             <a href="{{ route('modules.edit', $module) }}" class="text-xs font-semibold text-indigo-600 hover:underline">Edit module</a>
             <form method="POST" action="{{ route('modules.destroy', $module) }}"
@@ -90,6 +91,7 @@
                 <button type="submit" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition">Delete module</button>
             </form>
         </div>
+        @endif
 
         <h2 class="mt-2 text-3xl font-extrabold text-slate-900">{{ $module->title }}</h2>
         @if($module->subtitle)

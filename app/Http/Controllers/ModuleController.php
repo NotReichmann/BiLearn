@@ -21,6 +21,7 @@ class ModuleController extends Controller
         $content = LessonText::normalize($data['content'] ?? '');
 
         $module = Module::create($this->fields($data, $content) + [
+            'created_by' => $request->user()->id,
             'course_id' => $course->id,
             'order_number' => (int) $course->modules()->max('order_number') + 1,
             'content_html' => LessonText::toHtml($content),
@@ -32,11 +33,15 @@ class ModuleController extends Controller
 
     public function edit(Module $module)
     {
+        abort_unless($module->isOwnedBy(auth()->id()), 403);
+
         return view('modules.form', ['course' => $module->course, 'module' => $module]);
     }
 
     public function update(Request $request, Module $module)
     {
+        abort_unless($module->isOwnedBy($request->user()->id), 403);
+
         $data = $this->validated($request);
         $content = LessonText::normalize($data['content'] ?? '');
 
@@ -54,6 +59,8 @@ class ModuleController extends Controller
 
     public function destroy(Module $module)
     {
+        abort_unless($module->isOwnedBy(auth()->id()), 403);
+
         $course = $module->course;
 
         DB::transaction(function () use ($module, $course) {

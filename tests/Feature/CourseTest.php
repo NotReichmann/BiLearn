@@ -121,7 +121,7 @@ class CourseTest extends TestCase
     {
         $major = $this->major();
         $user = $this->user($major, 2);
-        $doomed = Course::create(['major_id' => $major->id, 'code' => 'A1', 'title' => 'Doomed', 'sks' => 2, 'semester' => 2]);
+        $doomed = Course::create(['created_by' => $user->id, 'major_id' => $major->id, 'code' => 'A1', 'title' => 'Doomed', 'sks' => 2, 'semester' => 2]);
         $kept = Course::create(['major_id' => $major->id, 'code' => 'B1', 'title' => 'Kept', 'sks' => 2, 'semester' => 2]);
 
         $m1 = Module::create(['course_id' => $doomed->id, 'order_number' => 1, 'title' => 'M1', 'content_html' => '']);
@@ -156,7 +156,7 @@ class CourseTest extends TestCase
 
         $this->actingAs($user)->get(route('library.index'))->assertOk()->assertSee('Add course')->assertSee('add a course');
 
-        Course::create(['major_id' => $major->id, 'code' => 'A1', 'title' => 'Something', 'sks' => 2, 'semester' => 5]);
+        Course::create(['created_by' => $user->id, 'major_id' => $major->id, 'code' => 'A1', 'title' => 'Something', 'sks' => 2, 'semester' => 5]);
 
         $this->actingAs($user)->get(route('library.index'))->assertOk()->assertSee('Delete course');
     }

@@ -28,7 +28,18 @@ class ModuleEditTest extends TestCase
 
     private function user(Module $module): User
     {
-        return User::factory()->create(['major_id' => $module->course->major_id, 'current_semester' => 1]);
+        $user = User::factory()->create(['major_id' => $module->course->major_id, 'current_semester' => 1]);
+        $this->claim($module->course_id, $user);
+
+        return $user;
+    }
+
+    /** Make the user the creator of everything in the course, so they may edit and delete it. */
+    private function claim(int $courseId, User $user): void
+    {
+        Course::whereKey($courseId)->update(['created_by' => $user->id]);
+        Module::where('course_id', $courseId)->update(['created_by' => $user->id]);
+        Flashcard::whereIn('module_id', Module::where('course_id', $courseId)->pluck('id'))->update(['created_by' => $user->id]);
     }
 
     /* ----------------------------- module editing ----------------------------- */

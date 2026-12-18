@@ -83,6 +83,7 @@
                             <p class="text-xs text-slate-400 mt-2">Hint: {{ $card->hint }}</p>
                         @endif
 
+                        @if($card->isOwnedBy(auth()->id()))
                         <div class="mt-4 flex items-center gap-4 text-xs font-semibold">
                             <button type="button" @click="editing = true" class="text-indigo-600 hover:underline">Edit</button>
                             <form method="POST" action="{{ route('flashcards.destroy', $card) }}" onsubmit="return confirm('Delete this flashcard?')">
@@ -91,8 +92,10 @@
                                 <button type="submit" class="text-slate-400 hover:text-red-600 transition">Delete</button>
                             </form>
                         </div>
+                        @endif
                     </div>
 
+                    @if($card->isOwnedBy(auth()->id()))
                     <form x-show="editing" x-cloak method="POST" action="{{ route('flashcards.update', $card) }}" class="space-y-3">
                         @csrf
                         @method('PUT')
@@ -104,6 +107,7 @@
                             <button type="button" @click="editing = false" class="text-xs font-medium text-slate-500 hover:text-slate-800">Cancel</button>
                         </div>
                     </form>
+                    @endif
                 </li>
             @endforeach
         </ul>

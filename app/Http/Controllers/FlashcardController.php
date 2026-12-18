@@ -62,7 +62,7 @@ class FlashcardController extends Controller
 
     public function add(Request $request, Module $module)
     {
-        Flashcard::create($this->cardFields($request) + ['module_id' => $module->id]);
+        Flashcard::create($this->cardFields($request) + ['module_id' => $module->id, 'created_by' => $request->user()->id]);
 
         return $this->backToModule($module)->with('status', 'Flashcard added.');
     }
@@ -97,6 +97,7 @@ class FlashcardController extends Controller
             }
 
             Flashcard::create([
+                'created_by' => $request->user()->id,
                 'module_id' => $module->id,
                 'question' => $question,
                 'answer' => $answer,
@@ -127,6 +128,8 @@ class FlashcardController extends Controller
 
     public function update(Request $request, Flashcard $flashcard)
     {
+        abort_unless($flashcard->isOwnedBy($request->user()->id), 403);
+
         $flashcard->update($this->cardFields($request));
 
         return $this->backToModule($flashcard->module)->with('status', 'Flashcard updated.');
@@ -134,6 +137,8 @@ class FlashcardController extends Controller
 
     public function destroy(Flashcard $flashcard)
     {
+        abort_unless($flashcard->isOwnedBy(auth()->id()), 403);
+
         $module = $flashcard->module;
         $flashcard->delete();
 

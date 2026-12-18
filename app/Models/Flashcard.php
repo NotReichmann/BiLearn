@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OwnedByUser;
 use Illuminate\Database\Eloquent\Model;
 
 class Flashcard extends Model
 {
-    protected $fillable = ['module_id', 'question', 'answer', 'hint'];
+    use OwnedByUser;
+
+    protected $fillable = ['created_by', 'module_id', 'question', 'answer', 'hint'];
 
     public function module()
     {

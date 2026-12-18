@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OwnedByUser;
 use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
-    protected $fillable = ['major_id', 'code', 'title', 'sks', 'semester', 'icon_text', 'accent_color'];
+    use OwnedByUser;
+
+    protected $fillable = ['created_by', 'major_id', 'code', 'title', 'sks', 'semester', 'icon_text', 'accent_color'];
 
     public function major() {
         return $this->belongsTo(Major::class);

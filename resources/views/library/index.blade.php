@@ -159,12 +159,14 @@
                     <a href="{{ route('modules.create', $course) }}" class="inline-flex items-center gap-1 text-slate-500 hover:text-indigo-600 font-medium transition">
                         <x-icon name="plus" class="w-3 h-3"/> Add module
                     </a>
+                    @if($course->isOwnedBy(auth()->id()))
                     <form method="POST" action="{{ route('courses.destroy', $course) }}"
                           onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete "'.$course->title.'" with its '.$course->modules->count().' '.\Illuminate\Support\Str::plural('module', $course->modules->count()).', flashcards and everyone\'s progress? This cannot be undone.') }})">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-slate-400 hover:text-red-600 font-medium transition">Delete course</button>
                     </form>
+                    @endif
                 </div>
                 @if($course->modules->first())
                     <a href="{{ route('modules.show', [$course, $course->modules->first()]) }}" class="inline-flex items-center gap-1 text-indigo-600 font-semibold hover:underline">
