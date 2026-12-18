@@ -6,6 +6,7 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ShareController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'library.index' : 'login'));
@@ -70,6 +71,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
     Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
     Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+
+    // Share a course by link; whoever opens it can add a private copy to their own library
+    Route::post('/courses/{course}/share', [ShareController::class, 'enable'])->name('courses.share.store');
+    Route::delete('/courses/{course}/share', [ShareController::class, 'disable'])->name('courses.share.destroy');
+    Route::get('/shared/{token}', [ShareController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->name('shared.show');
+    Route::post('/shared/{token}/copy', [ShareController::class, 'copy'])->where('token', '[A-Za-z0-9]{32}')->name('shared.copy');
 
     // Add / delete modules (create must be registered before the {module} route below)
     Route::get('/courses/{course}/modules/create', [ModuleController::class, 'create'])->name('modules.create');

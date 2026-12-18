@@ -152,10 +152,21 @@
                         <div class="{{ $a['bar'] }} h-full rounded-full" style="width: {{ $progress }}%"></div>
                     </div>
                 </div>
+
+                @if($course->share_token && $course->isOwnedBy(auth()->id()))
+                    <div class="mt-4 flex items-center gap-2" x-data="{ copied: false }">
+                        <input type="text" readonly x-ref="link" value="{{ route('shared.show', $course->share_token) }}" onclick="this.select()" aria-label="Share link"
+                               class="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600">
+                        <button type="button" @click="navigator.clipboard.writeText($refs.link.value); copied = true; setTimeout(() => copied = false, 1500)"
+                                class="shrink-0 text-xs font-semibold text-indigo-600 hover:underline">
+                            <span x-show="!copied">Copy</span><span x-show="copied" x-cloak>Copied</span>
+                        </button>
+                    </div>
+                @endif
             </div>
 
             <div class="mt-6 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <a href="{{ route('modules.create', $course) }}" class="inline-flex items-center gap-1 text-slate-500 hover:text-indigo-600 font-medium transition">
                         <x-icon name="plus" class="w-3 h-3"/> Add module
                     </a>
@@ -166,6 +177,18 @@
                         @method('DELETE')
                         <button type="submit" class="text-slate-400 hover:text-red-600 font-medium transition">Delete course</button>
                     </form>
+                    @if($course->share_token)
+                        <form method="POST" action="{{ route('courses.share.destroy', $course) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-slate-400 hover:text-red-600 font-medium transition">Stop sharing</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('courses.share.store', $course) }}">
+                            @csrf
+                            <button type="submit" class="text-slate-500 hover:text-indigo-600 font-medium transition">Share link</button>
+                        </form>
+                    @endif
                     @endif
                 </div>
                 @if($course->modules->first())

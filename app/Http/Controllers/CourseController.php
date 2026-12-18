@@ -35,7 +35,9 @@ class CourseController extends Controller
             'code' => [
                 'required', 'string', 'max:20',
                 // the same code may exist in different majors, but not twice in one major
-                Rule::unique('courses', 'code')->where('major_id', $request->input('major_id')),
+                Rule::unique('courses', 'code')
+                    ->where('major_id', $request->input('major_id'))
+                    ->where(fn ($q) => $q->whereNull('created_by')->orWhere('created_by', $request->user()->id)),
             ],
             'major_id' => ['required', 'integer', Rule::exists('majors', 'id')],
             'semester' => ['required', 'integer', 'between:1,8'],

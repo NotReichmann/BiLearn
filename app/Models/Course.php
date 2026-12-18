@@ -9,7 +9,7 @@ class Course extends Model
 {
     use OwnedByUser;
 
-    protected $fillable = ['created_by', 'major_id', 'code', 'title', 'sks', 'semester', 'icon_text', 'accent_color'];
+    protected $fillable = ['created_by', 'copied_from', 'major_id', 'code', 'title', 'sks', 'semester', 'icon_text', 'accent_color'];
 
     public function major() {
         return $this->belongsTo(Major::class);

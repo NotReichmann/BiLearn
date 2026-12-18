@@ -37,9 +37,11 @@ class ModuleEditTest extends TestCase
     /** Make the user the creator of everything in the course, so they may edit and delete it. */
     private function claim(int $courseId, User $user): void
     {
-        Course::whereKey($courseId)->update(['created_by' => $user->id]);
-        Module::where('course_id', $courseId)->update(['created_by' => $user->id]);
-        Flashcard::whereIn('module_id', Module::where('course_id', $courseId)->pluck('id'))->update(['created_by' => $user->id]);
+        Course::withoutGlobalScopes()->whereKey($courseId)->update(['created_by' => $user->id]);
+        Module::withoutGlobalScopes()->where('course_id', $courseId)->update(['created_by' => $user->id]);
+        Flashcard::withoutGlobalScopes()
+            ->whereIn('module_id', Module::withoutGlobalScopes()->where('course_id', $courseId)->pluck('id'))
+            ->update(['created_by' => $user->id]);
     }
 
     /* ----------------------------- module editing ----------------------------- */
